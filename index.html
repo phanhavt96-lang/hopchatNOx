@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Phiếu Học Tập Hóa Học 11</title>
+    <style>
+        :root {
+            --primary-blue: #0D47A1;
+            --accent-pink: #C2185B;
+            --highlight-yellow: #FFD54F;
+            --bg-color: #f0f4f8;
+            --correct: #4CAF50;
+            --incorrect: #F44336;
+            --text-dark: #333;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-dark);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            position: relative;
+        }
+
+        /* HEADER */
+        header {
+            text-align: center;
+            border-bottom: 3px solid var(--highlight-yellow);
+            padding-bottom: 20px;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: var(--primary-blue);
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .meta-info {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            font-weight: bold;
+            color: var(--accent-pink);
+        }
+
+        /* STUDENT INFO */
+        .student-info {
+            margin-top: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            flex-wrap: wrap;
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            border: 1px dashed #ccc;
+        }
+
+        .student-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .student-group label {
+            font-weight: bold;
+            color: var(--primary-blue);
+        }
+
+        .student-group input {
+            padding: 8px 12px;
+            border: 1px solid #ccc;
+            border-radius: 20px;
+            outline: none;
+            width: 220px;
+            transition: border-color 0.3s;
+        }
+
+        .student-group input:focus {
+            border-color: var(--accent-pink);
+            box-shadow: 0 0 5px rgba(194, 24, 91, 0.2);
+        }
+
+        /* GENERAL SECTION STYLES */
+        section {
+            margin-bottom: 40px;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            background: #fafafa;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        h2 {
+            color: white;
+            background: var(--primary-blue);
+            padding: 10px 20px;
+            border-radius: 20px;
+            display: inline-block;
+            font-size: 1.1rem;
+            margin-top: -35px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .question-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 8px;
+            border: 2px solid transparent; /* Prepare for border color change */
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+        }
+
+        .feedback {
+            display: none;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            font-weight: bold;
+        }
+        
+        .feedback.show { display: block; }
+        .feedback.correct-text { color: var(--correct); }
+        .feedback.incorrect-text { color: var(--incorrect); }
+
+        /* CORRECT/INCORRECT STYLES */
+        .border-correct { border-color: var(--correct) !important; background-color: #e8f5e9 !important; }
+        .border-incorrect { border-color: var(--incorrect) !important; background-color: #ffebee !important; }
+
+        /* PART I: DRAG & DROP */
+        .drag-source-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #e3f2fd;
+            border-radius: 8px;
+            border: 2px dashed var(--primary-blue);
+        }
+
+        .draggable {
+            background: var(--highlight-yellow);
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: grab;
+            font-weight: bold;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            user-select: none;
+        }
+
+        .draggable.dragging { opacity: 0.5; }
+
+        .drop-zone {
+            display: inline-block;
+            min-width: 150px;
+            height: 35px;
+            border-bottom: 2px dashed #999;
+            vertical-align: middle;
+            margin: 0 5px;
+            background: #f5f5f5;
+            text-align: center;
+            line-height: 35px;
+            font-weight: bold;
+            color: var(--primary-blue);
+        }
+
+        /* PART II: MATCHING (SVG) */
+        .matching-container {
+            display: flex;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        .col-match {
+            width: 45%;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            z-index: 2;
+        }
+
+        .match-item {
+            padding: 15px;
+            background: white;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            cursor: pointer;
+            position: relative;
+            user-select: none;
+            display: flex;
+            align-items: center;
+            min-height: 60px;
+        }
+
+        .match-item:hover { border-color: var(--primary-blue); }
+        .match-item.selected { background-color: var(--highlight-yellow); border-color: var(--accent-pink); }
+        .match-item.matched { background-color: #e0e0e0; border-color: #999; cursor: default; opacity: 0.7; }
+
+        /* SVG Overlay for Lines */
+        #svg-lines {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+        
+        line {
+            stroke-width: 3;
+            stroke-linecap: round;
+        }
+
+        /* PART III: MULTIPLE CHOICE */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .option-label {
+            display: block;
+            padding: 10px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .option-label:hover { background: #f0f8ff; }
+        input[type="radio"]:checked + span { font-weight: bold; color: var(--primary-blue); }
+
+        /* PART V: SITUATION */
+        .input-group {
+            margin-bottom: 15px;
+        }
+        .input-group label { display: block; margin-bottom: 5px; font-weight: 500; }
+        .input-group input {
+            padding: 8px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            width: 200px;
+        }
+        
+        /* SITUATION DATA BOX */
+        .situation-data {
+            background: #e3f2fd;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            border-left: 5px solid var(--primary-blue);
+        }
+        .situation-data ul {
+            margin: 0;
+            padding-left: 20px;
+        }
+        .situation-data li {
+            margin-bottom: 5px;
+        }
+
+        /* FOOTER & BUTTONS */
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding-top: 20px;
+            border-top: 1px solid #ddd;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 10px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            color: white;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+
+        .btn:active { transform: scale(0.98); }
+
+        .btn-submit { background-color: var(--accent-pink); }
+        .btn-reset { background-color: var(--highlight-yellow); color: var(--text-dark); }
+
+        #result-area {
+            margin-top: 20px;
+            padding: 20px;
+            border-radius: 10px;
+            display: none;
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .score-display { font-size: 2rem; color: var(--accent-pink); font-weight: bold; }
+        .comment-display { font-size: 1.2rem; margin-top: 10px; font-style: italic; color: var(--primary-blue); }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .options-grid { grid-template-columns: 1fr; }
+            .col-match { width: 40%; font-size: 0.9rem; }
+            .match-item { padding: 10px; }
+            .student-info { flex-direction: column; gap: 10px; align-items: center; }
+            .student-group input { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Phiếu Học Tập Hóa Học 11</h1>
+        <p>CHỦ ĐỀ: HỢP CHẤT NITƠ - OXYGEN & MƯA ACID - PHÚ DƯỠNG</p>
+        <div class="meta-info">
+            <span>⏱ Thời gian: 30 phút</span>
+            <span>🏆 Tổng điểm: 10 điểm</span>
+        </div>
+        
+        <!-- THÊM: Thông tin học sinh -->
+        <div class="student-info">
+            <div class="student-group">
+                <label for="student-name">Họ và tên:</label>
+                <input type="text" id="student-name" placeholder="Nhập họ và tên...">
+            </div>
+            <div class="student-group">
+                <label for="student-class">Lớp:</label>
+                <input type="text" id="student-class" placeholder="Nhập lớp...">
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- PHẦN I: KÉO THẢ -->
+        <section id="part1">
+            <h2>PHẦN I. ĐIỀN KHUYẾT (1.5đ)</h2>
+            <p><i>Kéo các từ khóa bên trên và thả vào ô trống tương ứng.</i></p>
+            
+            <div class="drag-source-container" id="dragSource">
+                <!-- Items inserted by JS -->
+            </div>
+
+            <div id="p1-questions">
+                <!-- Questions inserted by JS -->
+            </div>
+        </section>
+
+        <!-- PHẦN II: NỐI -->
+        <section id="part2">
+            <h2>PHẦN II. NỐI (1.5đ)</h2>
+            <p><i>Click vào ô ở cột trái, sau đó click vào ô tương ứng ở cột phải để nối.</i></p>
+            
+            <div class="matching-container">
+                <svg id="svg-lines"></svg>
+                <div class="col-match" id="col-left">
+                    <!-- Left items -->
+                </div>
+                <div class="col-match" id="col-right">
+                    <!-- Right items -->
+                </div>
+            </div>
+            <div id="p2-feedback" class="feedback"></div>
+        </section>
+
+        <!-- PHẦN III: TRẮC NGHIỆM -->
+        <section id="part3">
+            <h2>PHẦN III. TRẮC NGHIỆM (3.0đ)</h2>
+            <div id="p3-questions">
+                <!-- Questions inserted by JS -->
+            </div>
+        </section>
+
+        <!-- PHẦN IV: ĐÚNG SAI -->
+        <section id="part4">
+            <h2>PHẦN IV. ĐÚNG / SAI (1.5đ)</h2>
+            <div id="p4-questions">
+                <!-- Questions inserted by JS -->
+            </div>
+        </section>
+
+        <!-- PHẦN V: TÌNH HUỐNG -->
+        <section id="part5">
+            <h2>PHẦN V. TÌNH HUỐNG (2.5đ)</h2>
+            <div class="question-item" id="p5-container">
+                <div class="situation-data">
+                    <p style="margin-top: 0; color: var(--primary-blue);"><strong>DỮ KIỆN BÀI TOÁN:</strong></p>
+                    <ul>
+                        <li><strong>Công thức tính nồng độ tiêu chuẩn:</strong> C<sub>max</sub> = C × K<sub>p</sub> × K<sub>v</sub></li>
+                        <li><strong>Nồng độ giới hạn cho phép của SO₂:</strong> C = 500 mg/m³</li>
+                        <li><strong>Hệ số tải lượng:</strong> K<sub>p</sub> = 0.85</li>
+                        <li><strong>Hệ số vùng:</strong> K<sub>v</sub> = 0.6</li>
+                        <li><strong>Dữ liệu mẫu đo thực tế:</strong> Lấy 40 lít không khí phân tích thấy có 1.875 × 10⁻⁴ mol SO₂.</li>
+                        <li><strong>Cho biết:</strong> M(SO₂) = 64 g/mol.</li>
+                    </ul>
+                </div>
+                
+                <div class="input-group">
+                    <label>1. Tính nồng độ tiêu chuẩn C<sub>max</sub> (mg/m³):</label>
+                    <input type="number" id="p5-q1" placeholder="Nhập số...">
+                    <div class="feedback" id="fb-p5-q1"></div>
+                </div>
+
+                <div class="input-group">
+                    <label>2. Tính nồng độ thực tế đo được (mg/m³):</label>
+                    <input type="number" id="p5-q2" placeholder="Nhập số...">
+                    <div class="feedback" id="fb-p5-q2"></div>
+                </div>
+
+                <div class="input-group">
+                    <label>3. Kết luận về môi trường không khí:</label>
+                    <div class="options-grid">
+                        <label class="option-label">
+                            <input type="radio" name="p5-q3" value="A"> <span>Không ô nhiễm (Thực tế ≤ C<sub>max</sub>)</span>
+                        </label>
+                        <label class="option-label">
+                            <input type="radio" name="p5-q3" value="B"> <span>Bị ô nhiễm (Thực tế > C<sub>max</sub>)</span>
+                        </label>
+                    </div>
+                    <div class="feedback" id="fb-p5-q3"></div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <button class="btn btn-submit" onclick="gradeQuiz()">CHẤM ĐIỂM</button>
+        <button class="btn btn-reset" onclick="resetQuiz()">LÀM LẠI</button>
+
+        <div id="result-area">
+            <div class="score-display" id="total-score">TỔNG ĐIỂM: 0 / 10</div>
+            <div id="correct-count">Số câu đúng: 0 / 25</div>
+            <div class="comment-display" id="score-comment"></div>
+        </div>
+    </footer>
+</div>
+
+<script>
+    // --- DỮ LIỆU ---
+    const data = {
+        part1: [
+            { text: "Là khí không màu, dễ bị oxi hóa thành NO₂ trong không khí.", ans: "NO" },
+            { text: "Là khí màu nâu đỏ, gây ô nhiễm không khí.", ans: "NO₂" },
+            { text: "Là acid mạnh, có tính oxi hóa mạnh.", ans: "HNO₃" },
+            { text: "Hiện tượng nước giàu dinh dưỡng gây tảo phát triển mạnh.", ans: "Phú dưỡng" },
+            { text: "Là mưa có pH < 5,6 do các oxide của N và S.", ans: "Mưa acid" },
+            { text: "Dùng hòa tan vàng và bạch kim.", ans: "Hỗn hợp HNO₃/HCl (3:1)" }
+        ],
+        part2: [
+            { id: 1, left: "NO₂ + H₂O", right: "Tạo HNO₃" },
+            { id: 2, left: "NH₃ → NO", right: "Giai đoạn oxi hóa" },
+            { id: 3, left: "SO₂ + O₂", right: "Tạo H₂SO₄" },
+            { id: 4, left: "HNO₃ đặc", right: "Làm thụ động Fe, Al" },
+            { id: 5, left: "Tảo phát triển mạnh", right: "Phú dưỡng" },
+            { id: 6, left: "NO", right: "Không màu" }
+        ],
+        part3: [
+            { q: "NO bị oxi hóa thành?", options: ["N₂", "NH₃", "NO₂", "HNO₃"], ans: "NO₂" },
+            { q: "Nguyên nhân chính gây mưa acid?", options: ["CO₂", "NOx và SO₂", "O₂", "H₂"], ans: "NOx và SO₂" },
+            { q: "pH mưa acid?", options: [">7", "=7", "<5,6", "=6"], ans: "<5,6" },
+            { q: "HNO₃ đặc nguội làm thụ động?", options: ["Cu", "Fe", "Ag", "Zn"], ans: "Fe" },
+            { q: "Phú dưỡng làm?", options: ["Tăng O₂", "Giảm O₂", "Tăng pH", "Không ảnh hưởng"], ans: "Giảm O₂" },
+            { q: "Hỗn hợp HNO₃ + HCl (3:1) gọi là?", options: ["Javen", "Nước cường toan", "Dung dịch đệm", "Muối nitrate"], ans: "Nước cường toan" }
+        ],
+        part4: [
+            { q: "NO₂ là khí không màu.", ans: "false" },
+            { q: "Mưa acid làm hư hại đá vôi.", ans: "true" },
+            { q: "HNO₃ là acid yếu.", ans: "false" },
+            { q: "Phú dưỡng làm tảo phát triển mạnh.", ans: "true" },
+            { q: "NO là sản phẩm trung gian sản xuất HNO₃.", ans: "true" },
+            { q: "HNO₃ đặc có tính oxi hóa mạnh.", ans: "true" }
+        ],
+        part5: {
+            q1: 255,
+            q2: 300,
+            q3: "B" // Bị ô nhiễm
+        }
+    };
+
+    // --- KHỞI TẠO GIAO DIỆN ---
+    function init() {
+        renderPart1();
+        renderPart2();
+        renderPart3();
+        renderPart4();
+    }
+
+    // PART 1: DRAG & DROP
+    function renderPart1() {
+        const source = document.getElementById('dragSource');
+        const qContainer = document.getElementById('p1-questions');
+        
+        // Shuffle and create draggable items
+        let items = [...data.part1].map(i => i.ans);
+        items.sort(() => Math.random() - 0.5);
+
+        items.forEach(item => {
+            const el = document.createElement('div');
+            el.className = 'draggable';
+            el.draggable = true;
+            el.textContent = item;
+            el.id = 'drag-' + item.replace(/\s/g, '');
+            
+            // Drag Events
+            el.addEventListener('dragstart', dragStart);
+            el.addEventListener('click', touchSelect); // Mobile fallback
+            
+            source.appendChild(el);
+        });
+
+        data.part1.forEach((item, index) => {
+            const div = document.createElement('div');
+            div.className = 'question-item';
+            div.innerHTML = `
+                <span>${index + 1}. ${item.text}</span><br>
+                → Đáp án: <div class="drop-zone" data-ans="${item.ans}" data-index="${index}" ondrop="drop(event)" ondragover="allowDrop(event)" onclick="touchDrop(this)"></div>
+                <div class="feedback" id="fb-p1-${index}">Đáp án đúng: ${item.ans}</div>
+            `;
+            qContainer.appendChild(div);
+        });
+    }
+
+    // Drag Logic
+    let currentDrag = null;
+    let selectedForTouch = null;
+
+    function dragStart(e) {
+        currentDrag = e.target;
+        e.dataTransfer.setData("text", e.target.id);
+        e.target.classList.add('dragging');
+    }
+
+    function allowDrop(e) { e.preventDefault(); }
+
+    function drop(e) {
+        e.preventDefault();
+        const data = e.dataTransfer.getData("text");
+        const draggableElement = document.getElementById(data);
+        const dropzone = e.target;
+        
+        if (dropzone.classList.contains('drop-zone') && !dropzone.hasChildNodes()) {
+            dropzone.textContent = draggableElement.textContent;
+            dropzone.dataset.userVal = draggableElement.textContent;
+            draggableElement.style.display = 'none'; // Hide from source
+        }
+        currentDrag.classList.remove('dragging');
+        currentDrag = null;
+    }
+
+    // Touch/Click Logic for Mobile
+    function touchSelect(e) {
+        // Clear previous selection
+        document.querySelectorAll('.draggable').forEach(el => el.style.border = "none");
+        
+        if (selectedForTouch === e.target) {
+            selectedForTouch = null; // Deselect
+        } else {
+            selectedForTouch = e.target;
+            e.target.style.border = "2px solid var(--accent-pink)";
+        }
+    }
+
+    function touchDrop(zone) {
+        if (selectedForTouch && !zone.hasChildNodes()) {
+            zone.textContent = selectedForTouch.textContent;
+            zone.dataset.userVal = selectedForTouch.textContent;
+            selectedForTouch.style.display = 'none';
+            selectedForTouch = null;
+        } else if (zone.hasChildNodes()) {
+            // Return item to source
+            const text = zone.textContent;
+            const items = document.querySelectorAll('.draggable');
+            items.forEach(i => {
+                if (i.textContent === text) {
+                    i.style.display = 'inline-block';
+                    i.style.border = 'none';
+                }
+            });
+            zone.textContent = '';
+            delete zone.dataset.userVal;
+        }
+    }
+
+    // PART 2: MATCHING
+    let connections = []; // Stores {leftId, rightId, color}
+    let selectedLeft = null;
+    let selectedRight = null;
+    const colors = ['#F44336', '#9C27B0', '#3F51B5', '#009688', '#FF9800', '#795548'];
+
+    function renderPart2() {
+        const leftCol = document.getElementById('col-left');
+        const rightCol = document.getElementById('col-right');
+
+        // Shuffle right side
+        let rightItems = [...data.part2];
+        rightItems.sort(() => Math.random() - 0.5);
+
+        data.part2.forEach((item, i) => {
+            const div = document.createElement('div');
+            div.className = 'match-item';
+            div.textContent = item.left;
+            div.dataset.id = item.id;
+            div.dataset.side = 'left';
+            div.onclick = () => handleMatchClick(div);
+            leftCol.appendChild(div);
+        });
+
+        rightItems.forEach((item, i) => {
+            const div = document.createElement('div');
+            div.className = 'match-item';
+            div.textContent = item.right;
+            div.dataset.id = item.id; // Same ID implies correct match
+            div.dataset.side = 'right';
+            div.onclick = () => handleMatchClick(div);
+            rightCol.appendChild(div);
+        });
+    }
+
+    function handleMatchClick(el) {
+        if (el.classList.contains('matched')) return;
+
+        // Visual selection
+        if (el.dataset.side === 'left') {
+            if (selectedLeft) selectedLeft.classList.remove('selected');
+            selectedLeft = el;
+        } else {
+            if (selectedRight) selectedRight.classList.remove('selected');
+            selectedRight = el;
+        }
+        el.classList.add('selected');
+
+        // Check if both selected
+        if (selectedLeft && selectedRight) {
+            createConnection(selectedLeft, selectedRight);
+            
+            // Mark as matched
+            selectedLeft.classList.remove('selected');
+            selectedLeft.classList.add('matched');
+            selectedRight.classList.remove('selected');
+            selectedRight.classList.add('matched');
+            
+            // Reset selection
+            selectedLeft = null;
+            selectedRight = null;
+        }
+    }
+
+    function createConnection(el1, el2) {
+        const svg = document.getElementById('svg-lines');
+        const color = colors[connections.length % colors.length];
+        
+        connections.push({
+            leftEl: el1,
+            rightEl: el2,
+            leftId: el1.dataset.id,
+            rightId: el2.dataset.id,
+            line: null, // Will create line element
+            color: color
+        });
+
+        drawLines();
+    }
+
+    function drawLines() {
+        const svg = document.getElementById('svg-lines');
+        const container = document.querySelector('.matching-container');
+        const rect = container.getBoundingClientRect();
+        
+        svg.innerHTML = ''; // Clear lines
+
+        connections.forEach(conn => {
+            const rect1 = conn.leftEl.getBoundingClientRect();
+            const rect2 = conn.rightEl.getBoundingClientRect();
+
+            // Calculate coords relative to container
+            const x1 = rect1.right - rect.left;
+            const y1 = rect1.top + rect1.height/2 - rect.top;
+            const x2 = rect2.left - rect.left;
+            const y2 = rect2.top + rect2.height/2 - rect.top;
+
+            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            line.setAttribute('x1', x1);
+            line.setAttribute('y1', y1);
+            line.setAttribute('x2', x2);
+            line.setAttribute('y2', y2);
+            line.setAttribute('stroke', conn.color);
+            svg.appendChild(line);
+
+            // Color boxes
+            conn.leftEl.style.borderColor = conn.color;
+            conn.leftEl.style.backgroundColor = '#f9f9f9';
+            conn.rightEl.style.borderColor = conn.color;
+            conn.rightEl.style.backgroundColor = '#f9f9f9';
+        });
+    }
+
+    // Redraw lines on resize
+    window.addEventListener('resize', drawLines);
+
+    // PART 3: RADIO
+    function renderPart3() {
+        const container = document.getElementById('p3-questions');
+        data.part3.forEach((item, index) => {
+            const div = document.createElement('div');
+            div.className = 'question-item';
+            let optionsHtml = '';
+            item.options.forEach(opt => {
+                optionsHtml += `
+                    <label class="option-label">
+                        <input type="radio" name="p3-q${index}" value="${opt}">
+                        <span>${opt}</span>
+                    </label>
+                `;
+            });
+            div.innerHTML = `
+                <p><strong>Câu ${index+1}:</strong> ${item.q}</p>
+                <div class="options-grid">${optionsHtml}</div>
+                <div class="feedback" id="fb-p3-${index}">Đáp án đúng: ${item.ans}</div>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    // PART 4: TRUE/FALSE
+    function renderPart4() {
+        const container = document.getElementById('p4-questions');
+        data.part4.forEach((item, index) => {
+            const div = document.createElement('div');
+            div.className = 'question-item';
+            div.innerHTML = `
+                <p>${index+1}. ${item.q}</p>
+                <div class="options-grid">
+                    <label class="option-label">
+                        <input type="radio" name="p4-q${index}" value="true"> <span>Đúng</span>
+                    </label>
+                    <label class="option-label">
+                        <input type="radio" name="p4-q${index}" value="false"> <span>Sai</span>
+                    </label>
+                </div>
+                <div class="feedback" id="fb-p4-${index}">Đáp án: ${item.ans === 'true' ? 'Đúng' : 'Sai'}</div>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    // --- CHẤM ĐIỂM ---
+    function gradeQuiz() {
+        let score = 0;
+        let correctCount = 0;
+        let totalQuestions = 0;
+
+        // Part 1: Drag Drop (6 * 0.25)
+        const p1Zones = document.querySelectorAll('.drop-zone');
+        p1Zones.forEach((zone, idx) => {
+            const userAns = zone.dataset.userVal;
+            const correctAns = zone.dataset.ans;
+            const fb = document.getElementById(`fb-p1-${idx}`);
+            const parent = zone.parentElement;
+
+            totalQuestions++;
+            if (userAns === correctAns) {
+                score += 0.25;
+                correctCount++;
+                parent.classList.add('border-correct');
+                parent.classList.remove('border-incorrect');
+                fb.classList.remove('show');
+            } else {
+                parent.classList.add('border-incorrect');
+                parent.classList.remove('border-correct');
+                fb.classList.add('show');
+                fb.classList.add('incorrect-text');
+            }
+        });
+
+        // Part 2: Matching (6 * 0.25)
+        // Check connections
+        let p2Correct = 0;
+        connections.forEach(conn => {
+            if (conn.leftId === conn.rightId) p2Correct++;
+        });
+        
+        score += p2Correct * 0.25;
+        correctCount += p2Correct;
+        totalQuestions += 6; // Treat connections as questions count
+        
+        const p2Fb = document.getElementById('p2-feedback');
+        if (p2Correct === 6) {
+            p2Fb.innerHTML = `<span class="correct-text">Bạn đã nối đúng tất cả!</span>`;
+            p2Fb.classList.add('show');
+        } else {
+            p2Fb.innerHTML = `<span class="incorrect-text">Bạn nối đúng ${p2Correct}/6 cặp. Hãy xem lại kiến thức nhé!</span>`;
+            p2Fb.classList.add('show');
+        }
+
+        // Part 3: Multiple Choice (6 * 0.5)
+        data.part3.forEach((item, idx) => {
+            const radios = document.getElementsByName(`p3-q${idx}`);
+            let userVal = null;
+            radios.forEach(r => { if(r.checked) userVal = r.value; });
+            const fb = document.getElementById(`fb-p3-${idx}`);
+            const parent = radios[0].closest('.question-item');
+
+            totalQuestions++;
+            if (userVal === item.ans) {
+                score += 0.5;
+                correctCount++;
+                parent.classList.add('border-correct');
+                parent.classList.remove('border-incorrect');
+                fb.classList.remove('show');
+            } else {
+                parent.classList.add('border-incorrect');
+                parent.classList.remove('border-correct');
+                fb.classList.add('show');
+                fb.classList.add('incorrect-text');
+            }
+        });
+
+        // Part 4: True/False (6 * 0.25)
+        data.part4.forEach((item, idx) => {
+            const radios = document.getElementsByName(`p4-q${idx}`);
+            let userVal = null;
+            radios.forEach(r => { if(r.checked) userVal = r.value; });
+            const fb = document.getElementById(`fb-p4-${idx}`);
+            const parent = radios[0].closest('.question-item');
+
+            totalQuestions++;
+            if (userVal === item.ans) {
+                score += 0.25;
+                correctCount++;
+                parent.classList.add('border-correct');
+                parent.classList.remove('border-incorrect');
+                fb.classList.remove('show');
+            } else {
+                parent.classList.add('border-incorrect');
+                parent.classList.remove('border-correct');
+                fb.classList.add('show');
+                fb.classList.add('incorrect-text');
+            }
+        });
+
+        // Part 5: Situation (2.5 total)
+        const q1Val = parseFloat(document.getElementById('p5-q1').value);
+        const q2Val = parseFloat(document.getElementById('p5-q2').value);
+        const q3Radios = document.getElementsByName('p5-q3');
+        let q3Val = null;
+        q3Radios.forEach(r => { if(r.checked) q3Val = r.value; });
+
+        // Q1
+        const fb1 = document.getElementById('fb-p5-q1');
+        totalQuestions++;
+        if (q1Val === data.part5.q1) {
+            score += 0.75; // Approx weight
+            correctCount++;
+            document.getElementById('p5-q1').style.borderColor = 'var(--correct)';
+            fb1.innerHTML = "";
+        } else {
+            document.getElementById('p5-q1').style.borderColor = 'var(--incorrect)';
+            fb1.innerHTML = `Đáp án: ${data.part5.q1}`;
+            fb1.classList.add('show', 'incorrect-text');
+        }
+
+        // Q2
+        const fb2 = document.getElementById('fb-p5-q2');
+        totalQuestions++;
+        if (q2Val === data.part5.q2) {
+            score += 1.0; // Approx weight
+            correctCount++;
+            document.getElementById('p5-q2').style.borderColor = 'var(--correct)';
+            fb2.innerHTML = "";
+        } else {
+            document.getElementById('p5-q2').style.borderColor = 'var(--incorrect)';
+            fb2.innerHTML = `Đáp án: ${data.part5.q2}`;
+            fb2.classList.add('show', 'incorrect-text');
+        }
+
+        // Q3
+        const fb3 = document.getElementById('fb-p5-q3');
+        totalQuestions++;
+        if (q3Val === data.part5.q3) {
+            score += 0.75;
+            correctCount++;
+            fb3.innerHTML = "";
+        } else {
+            fb3.innerHTML = "Sai. Kết luận: Bị ô nhiễm";
+            fb3.classList.add('show', 'incorrect-text');
+        }
+
+        // DISPLAY RESULTS
+        const resultArea = document.getElementById('result-area');
+        resultArea.style.display = 'block';
+        
+        // Round score to 2 decimal places max
+        score = Math.round(score * 100) / 100;
+        if (score > 10) score = 10; // Cap at 10 just in case
+
+        document.getElementById('total-score').textContent = `TỔNG ĐIỂM: ${score} / 10`;
+        document.getElementById('correct-count').textContent = `Số câu đúng: ${correctCount} / ${totalQuestions}`; // Should be 27 components really
+
+        let comment = "";
+        if (score >= 9) comment = "Xuất sắc! Bạn nắm bài rất vững.";
+        else if (score >= 7) comment = "Tốt! Bạn đã hiểu bài.";
+        else if (score >= 5) comment = "Cần luyện thêm! Đừng nản chí.";
+        else comment = "Xem lại bài nhé! Bạn cần cố gắng nhiều hơn.";
+        
+        document.getElementById('score-comment').textContent = comment;
+
+        // Scroll to bottom
+        window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' });
+    }
+
+    // --- RESET ---
+    function resetQuiz() {
+        if (!confirm("Bạn có chắc chắn muốn làm lại?")) return;
+
+        // Hide Results
+        document.getElementById('result-area').style.display = 'none';
+
+        // Reset inputs
+        const inputs = document.querySelectorAll('input');
+        inputs.forEach(i => {
+            if(i.type === 'radio') i.checked = false;
+            // Clear text (name/class) and number inputs
+            if(i.type === 'number' || i.type === 'text') { 
+                i.value = ''; 
+                i.style.borderColor = '#ccc'; 
+            }
+        });
+
+        // Clear styles & feedback
+        const items = document.querySelectorAll('.question-item');
+        items.forEach(i => {
+            i.classList.remove('border-correct', 'border-incorrect');
+        });
+        const fbs = document.querySelectorAll('.feedback');
+        fbs.forEach(f => f.classList.remove('show'));
+
+        // Reset Part 1 (Drag Drop)
+        const source = document.getElementById('dragSource');
+        const draggables = document.querySelectorAll('.draggable');
+        draggables.forEach(d => {
+            d.style.display = 'inline-block';
+            d.style.border = 'none';
+            d.classList.remove('dragging');
+        });
+        const zones = document.querySelectorAll('.drop-zone');
+        zones.forEach(z => {
+            z.textContent = '';
+            delete z.dataset.userVal;
+        });
+
+        // Reset Part 2 (Matching)
+        connections = [];
+        document.getElementById('svg-lines').innerHTML = '';
+        const matchItems = document.querySelectorAll('.match-item');
+        matchItems.forEach(m => {
+            m.classList.remove('matched', 'selected');
+            m.style.borderColor = '#ccc';
+            m.style.backgroundColor = 'white';
+        });
+
+        // Scroll top
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Initialize
+    window.onload = init;
+</script>
+
+</body>
+</html>
